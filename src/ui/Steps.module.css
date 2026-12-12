@@ -1,0 +1,22 @@
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.item { display: flex; align-items: flex-start; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.marker {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  border: var(--border-width-thick) solid var(--color-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+.active { color: var(--color-text); font-weight: var(--font-weight-medium); }
+.active .marker { border-color: var(--color-accent); border-top-color: transparent; animation: spin 0.9s linear infinite; }
+.done .marker { background: var(--color-success); border-color: var(--color-success); color: var(--color-text-inverse); }
+.partial .marker { background: var(--color-warning); border-color: var(--color-warning); color: var(--color-text-inverse); }
+.done, .partial { color: var(--color-text); }
+.detail { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .active .marker { animation: none; border-top-color: var(--color-accent); } }

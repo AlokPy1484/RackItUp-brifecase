@@ -1,0 +1,15 @@
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.bar {
+  border-bottom: var(--border-width-thin) solid var(--color-border);
+  background: var(--color-surface);
+}
+.barInner, .main, .footInner {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+.barInner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding-block: var(--space-3); }
+.main { flex: 1; padding-block: var(--space-8); }
+.foot { border-top: var(--border-width-thin) solid var(--color-border); }
+.footInner { padding-block: var(--space-4); }

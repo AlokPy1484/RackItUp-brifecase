@@ -1,0 +1,14 @@
+.surface {
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.raised { background: var(--color-surface-raised); box-shadow: var(--shadow-md); }
+.sunken { background: var(--color-surface-sunken); box-shadow: none; }
+.flat { box-shadow: none; }
+.pad-none { padding: 0; }
+.pad-sm { padding: var(--space-3); }
+.pad-md { padding: var(--space-5); }
+.pad-lg { padding: var(--space-8); }

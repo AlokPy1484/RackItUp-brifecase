@@ -1,0 +1,50 @@
+import type { ThemeDefinition } from "../tokens";
+import { paper } from "./paper";
+
+/** Deliberately drastic: monospace everything, square corners, hard borders, no shadows. Proves the token layer carries the look. */
+export const terminal: ThemeDefinition = {
+  id: "terminal",
+  label: "Terminal",
+  tokens: {
+    ...paper.tokens,
+    colorScheme: "light",
+    color: {
+      bg: "#fffdf5",
+      surface: "#fffdf5",
+      surfaceRaised: "#ffffff",
+      surfaceSunken: "#f1eedf",
+      text: "#111111",
+      textMuted: "#4a4a4a",
+      textInverse: "#fffdf5",
+      border: "#111111",
+      borderStrong: "#111111",
+      accent: "#111111",
+      accentHover: "#333333",
+      accentText: "#fffdf5",
+      accentSoft: "#ffe8a3",
+      focus: "#ff5c00",
+      info: "#0040ff",
+      infoSoft: "#dfe6ff",
+      success: "#006b2e",
+      successSoft: "#d6f5e0",
+      warning: "#8a4b00",
+      warningSoft: "#ffe8a3",
+      danger: "#c00000",
+      dangerSoft: "#ffd9d9",
+      highlight: "#ffe14d",
+      overlay: "rgba(17, 17, 17, 0.5)",
+    },
+    font: {
+      body: paper.tokens.font.mono,
+      heading: paper.tokens.font.mono,
+      mono: paper.tokens.font.mono,
+    },
+    fontWeight: { regular: "400", medium: "500", bold: "700", heading: "700" },
+    letterSpacing: { heading: "0", label: "0.02em" },
+    labelCase: "none",
+    radius: { sm: "0", md: "0", lg: "0", pill: "0" },
+    borderWidth: { thin: "2px", thick: "3px" },
+    shadow: { sm: "none", md: "4px 4px 0 #111111", lg: "8px 8px 0 #111111" },
+    motion: { fast: "0ms", normal: "0ms", easing: "linear" },
+  },
+};

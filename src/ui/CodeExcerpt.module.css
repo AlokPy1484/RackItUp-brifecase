@@ -1,0 +1,16 @@
+.pre {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  max-width: 100%;
+}
+.prose { font-family: var(--font-body); }
+.mark { background: var(--color-highlight); color: inherit; border-radius: var(--radius-sm); padding: 0 1px; }
