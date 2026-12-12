@@ -18,6 +18,7 @@ export const strings = {
     retry: "Retry",
     example: "Try an example",
     different: "Use a different link",
+    resetsAt: "The limit resets at",
   },
   brief: {
     sampleBadge: "Sample",

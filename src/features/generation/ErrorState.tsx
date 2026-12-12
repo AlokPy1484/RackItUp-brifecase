@@ -26,6 +26,11 @@ export function ErrorState({ url, error, onRetry, onExample, onDifferent }: {
       >
         <Stack gap={2}>
           <Text size="sm">{error.message}</Text>
+          {error.resetAt && (
+            <Text size="sm">
+              {strings.error.resetsAt} {new Date(error.resetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.
+            </Text>
+          )}
           {url && <Text size="sm" tone="muted" variant="mono">{url}</Text>}
         </Stack>
       </Alert>

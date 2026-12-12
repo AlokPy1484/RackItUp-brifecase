@@ -1,6 +1,8 @@
 import type { AppError, ErrorCode } from "./types";
 
 export class BriefError extends Error {
+  /** For rate limits: when the limit resets (ISO time). */
+  resetAt?: string;
   constructor(
     public code: ErrorCode,
     message: string,
@@ -9,7 +11,7 @@ export class BriefError extends Error {
     super(message);
   }
   toJSON(): AppError {
-    return { code: this.code, message: this.message, retryable: this.retryable };
+    return { code: this.code, message: this.message, retryable: this.retryable, ...(this.resetAt ? { resetAt: this.resetAt } : {}) };
   }
 }
 

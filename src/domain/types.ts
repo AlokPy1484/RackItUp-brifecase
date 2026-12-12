@@ -195,6 +195,8 @@ export interface AppError {
   message: string;
   /** Can a retry with the same URL plausibly succeed? */
   retryable: boolean;
+  /** For rate limits: when the limit resets (ISO time). */
+  resetAt?: string;
 }
 
 export type StreamEvent =

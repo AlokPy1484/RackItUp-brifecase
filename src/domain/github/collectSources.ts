@@ -17,7 +17,6 @@ interface GhFile { filename: string; status: string; additions: number; deletion
 interface GhIssueComment { id: number; body: string | null; html_url: string; user: GhUser | null }
 interface GhReview { id: number; body: string | null; html_url: string; user: GhUser | null; state: string }
 interface GhReviewComment { id: number; body: string; html_url: string; user: GhUser | null; path: string; diff_hunk?: string; line?: number | null; in_reply_to_id?: number }
-interface GhContent { content?: string; encoding?: string; html_url: string; path: string }
 
 export function clip(text: string, max: number): { text: string; truncated: boolean } {
   if (text.length <= max) return { text, truncated: false };
@@ -151,21 +150,20 @@ export async function collectSources(gh: GitHubClient, ref: PrRef, onStage: Stag
 
   /* 4. Docs ------------------------------------------------------------ */
   onStage("docs", "active");
+  // Docs come from raw.githubusercontent.com, which doesn't use the API rate limit.
+  // 404s there are free, so trying a few common paths costs nothing.
+  const branch = pull.base.repo.default_branch || pull.base.ref;
   const readDoc = async (paths: string[]) => {
     for (const p of paths) {
-      const doc = await gh.get<GhContent>(`${base}/contents/${p}`, { allow404: true });
-      if (doc?.content && doc.encoding === "base64") {
-        return { text: Buffer.from(doc.content, "base64").toString("utf8"), url: doc.html_url, path: doc.path };
-      }
+      const text = await gh.raw(ref.owner, ref.repo, branch, p);
+      if (text && text.trim()) return { text, url: `https://github.com/${ref.owner}/${ref.repo}/blob/${branch}/${p}`, path: p };
     }
     return null;
   };
-  const readme = await (async () => {
-    const r = await gh.get<GhContent>(`${base}/readme`, { allow404: true });
-    if (r?.content && r.encoding === "base64") return { text: Buffer.from(r.content, "base64").toString("utf8"), url: r.html_url, path: r.path };
-    return null;
-  })();
-  const contributing = await readDoc(["CONTRIBUTING.md", ".github/CONTRIBUTING.md", "docs/CONTRIBUTING.md", "CONTRIBUTING.rst", "CONTRIBUTING"]);
+  const [readme, contributing] = await Promise.all([
+    readDoc(["README.md", "readme.md", "Readme.md", "README.rst", "README", "docs/README.md"]),
+    readDoc(["CONTRIBUTING.md", ".github/CONTRIBUTING.md", "docs/CONTRIBUTING.md", "CONTRIBUTING.rst", "CONTRIBUTING"]),
+  ]);
 
   for (const [doc, type, label] of [
     [readme, "readme", "README"],

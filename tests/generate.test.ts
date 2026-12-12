@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { generateBrief } from "@/domain/brief/generate";
-import { createGitHubClient } from "@/domain/github/client";
+import { clearGitHubCache, createGitHubClient } from "@/domain/github/client";
 import { extractiveProvider } from "@/domain/llm/extractive";
 import type { StreamEvent } from "@/domain/types";
 
@@ -14,14 +14,21 @@ const routes: Record<string, unknown> = {
   "/repos/o/r/issues/5/comments": [{ id: 1, body: "Should we keep legacy CI?", html_url: "https://github.com/o/r/pull/5#issuecomment-1", user: { login: "b" } }],
   "/repos/o/r/pulls/5/reviews": [{ id: 2, body: "", html_url: "https://github.com/o/r/pull/5#pullrequestreview-2", state: "CHANGES_REQUESTED", user: { login: "c" } }],
   "/repos/o/r/pulls/5/comments": [{ id: 3, body: "Rename this to legacy please", html_url: "https://github.com/o/r/pull/5#discussion_r3", path: ".github/workflows/ci.yml", line: null, user: { login: "c" } }],
-  "/repos/o/r/readme": { content: Buffer.from("# r\nRun npm test.").toString("base64"), encoding: "base64", html_url: "https://github.com/o/r/blob/main/Readme.md", path: "Readme.md" },
+  "raw:/o/r/main/README.md": "# r\nRun npm test.",
 };
 const fetchImpl = (async (input: RequestInfo | URL) => {
+  const url = String(input);
+  if (url.startsWith("https://raw.githubusercontent.com")) {
+    const key = "raw:" + url.replace("https://raw.githubusercontent.com", "");
+    return key in routes ? new Response(routes[key] as string) : new Response("404: Not Found", { status: 404 });
+  }
   const path = String(input).replace("https://api.github.com", "").split("?")[0];
   return path in routes ? new Response(JSON.stringify(routes[path])) : new Response("{}", { status: 404 });
 }) as typeof fetch;
 
 describe("generateBrief", () => {
+  beforeEach(() => clearGitHubCache());
+
   it("streams real stages and a verified result", async () => {
     const events: StreamEvent[] = [];
     await generateBrief("https://github.com/o/r/pull/5", (e) => events.push(e), { github: createGitHubClient({ fetchImpl }), provider: extractiveProvider });

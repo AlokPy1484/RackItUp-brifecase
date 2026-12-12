@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createGeminiProvider } from "@/domain/llm/gemini";
 import { extractiveProvider } from "@/domain/llm/extractive";
 import { generateBrief } from "@/domain/brief/generate";
-import { createGitHubClient } from "@/domain/github/client";
+import { clearGitHubCache, createGitHubClient } from "@/domain/github/client";
 import { collectSources } from "@/domain/github/collectSources";
 import { parsePrUrl } from "@/domain/github/parseUrl";
 import type { BriefInput } from "@/domain/llm";
@@ -18,6 +18,7 @@ const routes: Record<string, unknown> = {
 };
 const github = createGitHubClient({
   fetchImpl: (async (u: RequestInfo | URL) => {
+    if (String(u).startsWith("https://raw.githubusercontent.com")) return new Response("404: Not Found", { status: 404 });
     const path = String(u).replace("https://api.github.com", "").split("?")[0];
     return path in routes ? new Response(JSON.stringify(routes[path])) : new Response("[]", { status: path.endsWith("/readme") ? 404 : 200 });
   }) as typeof fetch,
@@ -25,6 +26,7 @@ const github = createGitHubClient({
 
 let input: BriefInput;
 beforeAll(async () => {
+  clearGitHubCache();
   input = await collectSources(github, parsePrUrl("https://github.com/o/r/pull/5"));
 });
 
