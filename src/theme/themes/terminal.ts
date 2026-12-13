@@ -42,7 +42,7 @@ export const terminal: ThemeDefinition = {
     fontWeight: { regular: "400", medium: "500", bold: "700", heading: "700" },
     letterSpacing: { heading: "0", label: "0.02em" },
     labelCase: "none",
-    radius: { sm: "0", md: "0", lg: "0", pill: "0" },
+    radius: { sm: "0", md: "0", lg: "0", pill: "0", base: "0" },
     borderWidth: { thin: "2px", thick: "3px" },
     shadow: { sm: "none", md: "4px 4px 0 #111111", lg: "8px 8px 0 #111111" },
     motion: { fast: "0ms", normal: "0ms", easing: "linear" },

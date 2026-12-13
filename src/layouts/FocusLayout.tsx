@@ -1,20 +1,18 @@
 "use client";
-import { Sheet } from "@/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { BriefLayoutProps } from "./types";
-import s from "./FocusLayout.module.css";
-import { strings } from "@/content/strings";
+import { EvidenceOverlay } from "./EvidenceOverlay";
 
-/** Single reading column. Evidence slides in as a drawer (desktop) or sheet (mobile). */
+/** Single reading column. Evidence slides in as a sheet from the right (desktop) or a drawer from the bottom (mobile). */
 export function FocusLayout({ header, main, evidence }: BriefLayoutProps) {
   const wide = useMediaQuery("(min-width: 48rem)");
   return (
-    <div className={s.column}>
+    <div className="mx-auto flex max-w-(--layout-reading-max) min-w-0 flex-col gap-6">
       {header}
       {main}
-      <Sheet open={evidence.open} onClose={evidence.onClose} title={evidence.title} side={wide ? "right" : "bottom"} closeLabel={strings.evidence.close}>
+      <EvidenceOverlay open={evidence.open} onClose={evidence.onClose} title={evidence.title} returnFocus={evidence.returnFocus} side={wide ? "right" : "bottom"}>
         {evidence.content}
-      </Sheet>
+      </EvidenceOverlay>
     </div>
   );
 }

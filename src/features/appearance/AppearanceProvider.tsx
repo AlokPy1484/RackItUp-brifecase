@@ -1,19 +1,23 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { appConfig } from "@/config/app";
-import { themes } from "@/theme";
-import { layoutIds } from "@/layouts/registry";
+import { appConfig, type ColorMode } from "@/config/app";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { alwaysDarkThemes, themesWithDarkVariant } from "./bootScript";
 
 interface Appearance {
   themeId: string;
-  layoutId: string;
-  setTheme: (id: string) => void;
-  setLayout: (id: string) => void;
+  mode: ColorMode;
+  /** True when the active theme has a dark variant, so the mode switch applies. */
+  modeApplies: boolean;
+  /** Whether the page is currently dark (the `.dark` class is on <html>). */
+  isDark: boolean;
+  setMode: (mode: ColorMode) => void;
 }
 
 const Ctx = createContext<Appearance | null>(null);
+const MODES: ColorMode[] = ["light", "dark", "system"];
 
-function read(): { theme?: string; layout?: string } {
+function read(): { mode?: string } {
   try {
     return JSON.parse(localStorage.getItem(appConfig.storageKey) ?? "{}");
   } catch {
@@ -21,22 +25,30 @@ function read(): { theme?: string; layout?: string } {
   }
 }
 
-/** Holds the active theme + layout. Theme is applied via `data-theme` on <html>, so CSS vars switch instantly. */
+/**
+ * Holds light/dark mode. The theme is fixed to `appConfig.defaultTheme` (applied via `data-theme` on <html>)
+ * and dark mode is the `.dark` class, so CSS vars switch instantly.
+ */
 export function AppearanceProvider({ children }: { children: ReactNode }) {
-  const [themeId, setThemeId] = useState<string>(appConfig.defaultTheme);
-  const [layoutId, setLayoutId] = useState<string>(appConfig.defaultLayout);
+  const themeId = appConfig.defaultTheme;
+  const [mode, setModeState] = useState<ColorMode>(appConfig.defaultMode);
+  const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
 
   useEffect(() => {
     const saved = read();
-    if (saved.theme && themes.some((t) => t.id === saved.theme)) setThemeId(saved.theme);
-    if (saved.layout && layoutIds.includes(saved.layout)) setLayoutId(saved.layout);
+    if (saved.mode && MODES.includes(saved.mode as ColorMode)) setModeState(saved.mode as ColorMode);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = themeId;
-  }, [themeId]);
+  const modeApplies = themesWithDarkVariant.includes(themeId);
+  const isDark = alwaysDarkThemes.includes(themeId) || (modeApplies && (mode === "dark" || (mode === "system" && systemDark)));
 
-  const persist = useCallback((patch: { theme?: string; layout?: string }) => {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = themeId;
+    root.classList.toggle("dark", isDark);
+  }, [themeId, isDark]);
+
+  const persist = useCallback((patch: { mode?: string }) => {
     try {
       localStorage.setItem(appConfig.storageKey, JSON.stringify({ ...read(), ...patch }));
     } catch {
@@ -46,9 +58,10 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   const value: Appearance = {
     themeId,
-    layoutId,
-    setTheme: (id) => { setThemeId(id); persist({ theme: id }); },
-    setLayout: (id) => { setLayoutId(id); persist({ layout: id }); },
+    mode,
+    modeApplies,
+    isDark,
+    setMode: (m) => { setModeState(m); persist({ mode: m }); },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -58,6 +71,3 @@ export function useAppearance(): Appearance {
   if (!v) throw new Error("useAppearance must be used inside AppearanceProvider");
   return v;
 }
-
-/** Inline script for <head>: applies the saved theme before first paint (no flash). */
-export const themeBootScript = `(function(){try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(appConfig.storageKey)})||"{}");if(a.theme)document.documentElement.dataset.theme=a.theme;}catch(e){}})();`;

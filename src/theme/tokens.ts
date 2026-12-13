@@ -86,6 +86,8 @@ export interface ThemeTokens {
     md: string;
     lg: string;
     pill: string;
+    /** Base radius for shadcn/ui components (`--radius`). Tailwind's rounded-sm…rounded-4xl scale from it. */
+    base: string;
   };
   borderWidth: {
     thin: string;
@@ -113,4 +115,9 @@ export interface ThemeDefinition {
   id: string;
   label: string;
   tokens: ThemeTokens;
+  /**
+   * Optional dark variant. When present, the light/dark/system mode switch
+   * applies to this theme and the `.dark` class on <html> selects these tokens.
+   */
+  dark?: ThemeTokens;
 }

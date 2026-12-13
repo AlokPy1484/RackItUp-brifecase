@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 /**
  * Contract every brief layout implements. Features hand over *slots*; the
- * layout decides where they go (columns, drawer, sheet, tabs...). Add a new
- * layout by implementing this and registering it in `registry.ts`.
+ * layout decides where they go (drawer, sheet, tabs...). FocusLayout is the
+ * only layout today.
  */
 export interface BriefLayoutProps {
   /** PR title, labels, actions. */
@@ -16,13 +16,7 @@ export interface BriefLayoutProps {
     /** Title for modal presentations. */
     title: ReactNode;
     content: ReactNode;
-    /** Shown in persistent panels when nothing is selected. */
-    placeholder: ReactNode;
+    /** The element that opened the evidence (a source chip). Modal presentations return focus here on close. */
+    returnFocus?: RefObject<HTMLElement | null>;
   };
-}
-
-export interface LayoutDefinition {
-  id: string;
-  label: string;
-  Component: (props: BriefLayoutProps) => ReactNode;
 }

@@ -1,4 +1,5 @@
 "use client";
+import type React from "react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Citation, Source } from "@/domain/types";
 
@@ -16,6 +17,8 @@ interface EvidenceCtx {
   /** Switch source inside the panel without changing the return-focus target. */
   switchTo: (c: Citation) => void;
   close: () => void;
+  /** The chip that opened the current selection. */
+  triggerRef: React.RefObject<HTMLElement | null>;
 }
 
 const Ctx = createContext<EvidenceCtx | null>(null);
@@ -40,7 +43,7 @@ export function EvidenceProvider({ sources, children }: { sources: Source[]; chi
     requestAnimationFrame(() => t?.isConnected && t.focus());
   }, []);
 
-  return <Ctx.Provider value={{ sources: map, selection, select, switchTo, close }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ sources: map, selection, select, switchTo, close, triggerRef }}>{children}</Ctx.Provider>;
 }
 
 export function useEvidence(): EvidenceCtx {

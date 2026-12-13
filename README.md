@@ -64,28 +64,30 @@ npm run build && npm start                 # production build
 
 ## Changing the look and feel
 
-The design is meant to change. Everything visual lives in three swappable layers, and feature code never hardcodes styles.
+The design is meant to change. The UI is built from [shadcn/ui](https://ui.shadcn.com) components (Base UI + Tailwind CSS v4), and every color, font and radius they use comes from swappable theme tokens. Feature code never hardcodes styles.
 
 | Want to change… | Edit | Notes |
 |---|---|---|
-| Colors, fonts, spacing, radii, shadows, motion | `src/theme/themes/*.ts` | Each theme fills the `ThemeTokens` contract in `src/theme/tokens.ts`. Tokens become CSS variables (`--color-accent`, `--space-4`, …). |
-| Add a whole new theme | new file in `src/theme/themes/`, register in `themes/index.ts` | `paper`, `midnight` and `terminal` are included to show how far one token set can move the look. |
-| Default theme / layout, hide the switcher | `src/config/app.ts` | `showAppearanceSwitcher: false` for production. |
-| Where things sit on screen | `src/layouts/` | Layouts receive slots (`header`, `main`, `evidence`) and decide placement. `split` pins evidence beside the brief; `focus` is one column with a drawer. Add one and register it in `layouts/registry.ts`. |
+| Colors, fonts, spacing, radii, shadows, motion | `src/theme/themes/*.ts` | Each theme fills the `ThemeTokens` contract in `src/theme/tokens.ts`. Tokens become CSS variables: our own (`--color-accent`, `--space-4`, …) and the shadcn names (`--background`, `--primary`, `--muted-foreground`, `--radius`, …), which Tailwind exposes as `bg-background`, `text-muted-foreground`, `rounded-lg`. |
+| Light and dark mode | `src/theme/themes/shadcn.ts` | A theme with a `dark` variant follows the header's Light / Dark / System menu (the `.dark` class on `<html>`). `defaultMode` in `src/config/app.ts` sets the starting mode. |
+| Add a whole new theme | new file in `src/theme/themes/`, register in `themes/index.ts` | `shadcn` ("Default", the stock shadcn/ui neutral look with Geist) is the default. `paper`, `midnight` and `terminal` stay as extra themes to show how far one token set can move the look. |
+| Default theme / mode, hide the switcher | `src/config/app.ts` | `showAppearanceSwitcher: false` for production. |
+| Where things sit on screen | `src/layouts/` | `FocusLayout` receives slots (`header`, `main`, `evidence`): one reading column, with evidence in a sheet from the right (a bottom drawer on phones). |
 | Page chrome (top bar, footer) | `src/layouts/AppShell.tsx` | |
-| Buttons, chips, cards, sheets… | `src/ui/` | Presentational primitives. Restyle or replace one and every screen follows. |
+| Buttons, cards, badges, menus, sheets… | `src/components/ui/` | shadcn/ui components (style `base-nova`, see `components.json`). Add more with `npx shadcn@latest add <name>`. Restyle one and every screen follows. |
 | Wording | `src/content/strings.ts` | All user-facing copy. |
 
-Guardrail: `npm run check:tokens` fails if any file outside `src/theme` hardcodes a color.
+Guardrail: `npm run check:tokens` fails if any component, feature, layout or app file hardcodes a color (hex, `rgb()`, `hsl()`). Use theme colors such as `text-muted-foreground` or `text-success` instead.
 
 ## Architecture
 
 ```
 src/
-  theme/        design tokens + themes → CSS variables
-  ui/           presentational primitives (no data, no domain types)
-  layouts/      swappable page/brief layouts (slot-based)
-  features/     screens composed from ui + layouts (form, progress, brief, evidence, appearance)
+  theme/        design tokens + themes → CSS variables (incl. shadcn names, light + dark)
+  components/ui shadcn/ui components (no data, no domain types)
+  lib/          utils (cn)
+  layouts/      page chrome + the Focus brief layout (slot-based)
+  features/     screens composed from components + layouts (form, progress, brief, evidence, appearance)
   hooks/        client state (useBriefFlow streams progress from the API)
   content/      user-facing strings
   config/       presentation config

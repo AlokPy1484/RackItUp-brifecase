@@ -1,16 +1,46 @@
 "use client";
-import { Select, Stack } from "@/ui";
-import { themes } from "@/theme";
-import { layoutOptions } from "@/layouts/registry";
-import { useAppearance } from "./AppearanceProvider";
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { ColorMode } from "@/config/app";
 import { strings } from "@/content/strings";
+import { useAppearance } from "./AppearanceProvider";
 
+const t = strings.appearance;
+const MODE_ICON = { light: SunIcon, dark: MoonIcon, system: MonitorIcon } as const;
+
+/** Header control: the light/dark mode menu. */
 export function AppearanceSwitcher() {
-  const { themeId, layoutId, setTheme, setLayout } = useAppearance();
+  const { mode, modeApplies, isDark, setMode } = useAppearance();
+
   return (
-    <Stack direction="row" gap={3} wrap align="center">
-      <Select label={strings.appearance.theme} value={themeId} onChange={(e) => setTheme(e.target.value)} options={themes.map((t) => ({ value: t.id, label: t.label }))} />
-      <Select label={strings.appearance.layout} value={layoutId} onChange={(e) => setLayout(e.target.value)} options={layoutOptions} />
-    </Stack>
+    <div className="flex items-center gap-2">
+      {modeApplies && (
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t.mode} />}>
+            {isDark ? <MoonIcon /> : <SunIcon />}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-36">
+            <DropdownMenuRadioGroup value={mode} onValueChange={(v) => setMode(v as ColorMode)}>
+              {(Object.keys(t.modes) as ColorMode[]).map((m) => {
+                const Icon = MODE_ICON[m];
+                return (
+                  <DropdownMenuRadioItem key={m} value={m}>
+                    <Icon />
+                    {t.modes[m]}
+                  </DropdownMenuRadioItem>
+                );
+              })}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </div>
   );
 }

@@ -1,20 +1,32 @@
 "use client";
-import { Badge, Stack, Text, type Tone } from "@/ui";
+import type React from "react";
+import { TriangleAlertIcon } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import type { Brief } from "@/domain/types";
 import { strings } from "@/content/strings";
 import { Citations } from "../evidence/Citations";
-import { Empty, Item, List, Section, Sub } from "./parts";
-import s from "./Brief.module.css";
+import { Dot, Empty, Item, List, Section, Sub, type Tone } from "./parts";
 
 const t = strings.brief;
 const FEEDBACK_TONE: Record<string, Tone> = { open: "warning", resolved: "success", unknown: "neutral" };
+
+/** Inline paragraph with trailing source chips. */
+function Para({ children, trailing, className }: { children: React.ReactNode; trailing: React.ReactNode; className?: string }) {
+  return (
+    <p className={className}>
+      <span className="mr-2">{children}</span>
+      {trailing}
+    </p>
+  );
+}
 
 export function ChangeSection({ brief }: { brief: Brief }) {
   const c = brief.change;
   return (
     <Section n={1} id="sec-change" title={t.sections.change.title}>
       <Sub title={t.sections.change.problem}>
-        <Text><span className={s.itemText}>{c.problem.text}</span><Citations {...c.problem} /></Text>
+        <Para trailing={<Citations {...c.problem} />}>{c.problem.text}</Para>
       </Sub>
       {c.behaviorChanges.length > 0 && (
         <Sub title={t.sections.change.behavior}>
@@ -26,7 +38,7 @@ export function ChangeSection({ brief }: { brief: Brief }) {
           <List>
             {c.feedback.map((f, i) => (
               <Item key={i} trailing={<Citations {...f} />}>
-                <Badge tone={FEEDBACK_TONE[f.status]}>{t.feedbackStatus[f.status]}</Badge> {f.text}
+                <Badge variant="outline" className="mr-1.5 align-middle"><Dot tone={FEEDBACK_TONE[f.status]} />{t.feedbackStatus[f.status]}</Badge>{f.text}
               </Item>
             ))}
           </List>
@@ -44,8 +56,10 @@ export function KnowSection({ brief }: { brief: Brief }) {
         <List>
           {items.map((p, i) => (
             <Item key={i} trailing={<Citations {...p} />}>
-              <Badge tone={p.level === "must" ? "accent" : "neutral"}>{p.level === "must" ? t.sections.know.must : t.sections.know.helpful}</Badge>{" "}
-              <strong>{p.topic}.</strong> {p.reason}
+              <Badge variant={p.level === "must" ? "default" : "secondary"} className="mr-1.5 align-middle">
+                {p.level === "must" ? t.sections.know.must : t.sections.know.helpful}
+              </Badge>
+              <strong className="font-medium">{p.topic}.</strong> {p.reason}
             </Item>
           ))}
         </List>
@@ -60,14 +74,15 @@ export function RepoSection({ brief }: { brief: Brief }) {
     <Section n={3} id="sec-repo" title={t.sections.repo.title}>
       {r.firstFile && (
         <Sub title={t.sections.repo.firstFile}>
-          <Text><code>{r.firstFile.path}</code> <span className={s.itemText}>{r.firstFile.reason}</span><Citations {...r.firstFile} /></Text>
+          <Para trailing={<Citations {...r.firstFile} />}><code>{r.firstFile.path}</code> {r.firstFile.reason}</Para>
         </Sub>
       )}
       {r.items.length ? (
         <List>
           {r.items.map((it, i) => (
             <Item key={i} trailing={<Citations {...it} />}>
-              <Badge tone="info">{it.kind}</Badge> <strong>{it.name}</strong>
+              <Badge variant="outline" className="mr-1.5 align-middle">{it.kind}</Badge>
+              <strong className="font-medium">{it.name}</strong>
               {it.path && <> <code>{it.path}</code></>}. {it.note}
             </Item>
           ))}
@@ -81,12 +96,17 @@ export function TeamSection({ brief }: { brief: Brief }) {
   const tp = brief.teamProcess;
   return (
     <Section n={4} id="sec-team" title={t.sections.team.title}>
-      {!tp.docsRead && <Text size="sm" tone="warning">{t.sections.team.noDocs}</Text>}
+      {!tp.docsRead && (
+        <Alert>
+          <TriangleAlertIcon className="text-warning" />
+          <AlertDescription>{t.sections.team.noDocs}</AlertDescription>
+        </Alert>
+      )}
       <Sub title={t.sections.team.rules}>
         {tp.rules.length ? (
           <List>
             {tp.rules.map((r, i) => (
-              <Item key={i} trailing={r.verified ? <Citations {...r} /> : <Badge tone="warning">{t.sections.team.notVerified}</Badge>}>{r.text}</Item>
+              <Item key={i} trailing={r.verified ? <Citations {...r} /> : <Badge variant="outline" className="align-middle"><Dot tone="warning" />{t.sections.team.notVerified}</Badge>}>{r.text}</Item>
             ))}
           </List>
         ) : <Empty>{t.sections.team.noRules}</Empty>}
@@ -108,17 +128,15 @@ export function StartSection({ brief }: { brief: Brief }) {
         <Sub title={t.sections.start.reading}>
           <List ordered>
             {st.readingOrder.map((r, i) => (
-              <Item key={i} trailing={<Citations {...r} />}><strong>{r.label}.</strong> {r.why}</Item>
+              <Item key={i} trailing={<Citations {...r} />}><strong className="font-medium">{r.label}.</strong> {r.why}</Item>
             ))}
           </List>
         </Sub>
       )}
       <Sub title={t.sections.start.next}>
-        <div className={s.next}>
-          <Stack gap={2}>
-            <div><Badge tone="accent">{t.actionKind[st.nextAction.kind]}</Badge></div>
-            <Text size="lg"><span className={s.itemText}>{st.nextAction.text}</span><Citations {...st.nextAction} /></Text>
-          </Stack>
+        <div className="flex flex-col gap-2.5 rounded-lg border bg-muted/50 p-4">
+          <Badge>{t.actionKind[st.nextAction.kind]}</Badge>
+          <Para className="text-base" trailing={<Citations {...st.nextAction} />}>{st.nextAction.text}</Para>
         </div>
       </Sub>
     </Section>

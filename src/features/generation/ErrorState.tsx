@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Alert, Button, Stack, Text } from "@/ui";
+import { CircleAlertIcon, LinkIcon, RotateCwIcon, SparklesIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import type { AppError } from "@/domain/types";
 import { strings } from "@/content/strings";
 
@@ -11,29 +13,36 @@ export function ErrorState({ url, error, onRetry, onExample, onDifferent }: {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div ref={ref} tabIndex={-1}>
-      <Alert
-        tone="danger"
-        role="alert"
-        title={strings.error.title}
-        actions={
-          <>
-            {error.retryable && url && <Button variant="primary" onClick={onRetry}>{strings.error.retry}</Button>}
-            <Button variant="secondary" onClick={onExample}>{strings.error.example}</Button>
-            <Button variant="secondary" onClick={onDifferent}>{strings.error.different}</Button>
-          </>
-        }
-      >
-        <Stack gap={2}>
-          <Text size="sm">{error.message}</Text>
+    <div ref={ref} tabIndex={-1} className="flex flex-col gap-4">
+      <Alert variant="destructive">
+        <CircleAlertIcon />
+        <AlertTitle>{strings.error.title}</AlertTitle>
+        <AlertDescription className="flex flex-col gap-1 [&_p:not(:last-child)]:mb-0">
+          <p>{error.message}</p>
           {error.resetAt && (
-            <Text size="sm">
+            <p>
               {strings.error.resetsAt} {new Date(error.resetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.
-            </Text>
+            </p>
           )}
-          {url && <Text size="sm" tone="muted" variant="mono">{url}</Text>}
-        </Stack>
+          {url && <p className="font-mono text-xs break-all text-muted-foreground">{url}</p>}
+        </AlertDescription>
       </Alert>
+      <div className="flex flex-wrap gap-2">
+        {error.retryable && url && (
+          <Button onClick={onRetry}>
+            <RotateCwIcon data-icon="inline-start" />
+            {strings.error.retry}
+          </Button>
+        )}
+        <Button variant="outline" onClick={onExample}>
+          <SparklesIcon data-icon="inline-start" />
+          {strings.error.example}
+        </Button>
+        <Button variant="outline" onClick={onDifferent}>
+          <LinkIcon data-icon="inline-start" />
+          {strings.error.different}
+        </Button>
+      </div>
     </div>
   );
 }

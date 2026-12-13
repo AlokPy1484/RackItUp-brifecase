@@ -43,7 +43,7 @@ export const paper: ThemeDefinition = {
     letterSpacing: { heading: "-0.01em", label: "0.06em" },
     labelCase: "uppercase",
     space: { 0: "0", 1: "0.25rem", 2: "0.5rem", 3: "0.75rem", 4: "1rem", 5: "1.25rem", 6: "1.5rem", 8: "2rem", 10: "2.5rem", 12: "3rem" },
-    radius: { sm: "6px", md: "10px", lg: "16px", pill: "999px" },
+    radius: { sm: "6px", md: "10px", lg: "16px", pill: "999px", base: "0.625rem" },
     borderWidth: { thin: "1px", thick: "2px" },
     shadow: {
       sm: "0 1px 2px rgba(20, 18, 14, 0.06)",

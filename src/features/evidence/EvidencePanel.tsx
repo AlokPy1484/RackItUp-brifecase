@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Badge, Chip, CodeExcerpt, ExternalLink, Heading, Stack, Text } from "@/ui";
+import { ArrowUpRightIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { findQuote } from "@/domain/brief/quote";
 import { SOURCE_TYPE_LABEL } from "@/domain/brief/markdown";
 import type { SourceType } from "@/domain/types";
 import { strings } from "@/content/strings";
 import { useEvidence } from "./EvidenceContext";
+import { Excerpt } from "./Excerpt";
 
 const CODE_TYPES: SourceType[] = ["diff"];
 
@@ -25,50 +28,67 @@ export function EvidencePanel() {
 
   if (!src || !selection) return null;
   const uniqueSiblings = selection.siblings.filter((c, i, a) => a.findIndex((x) => x.sourceId === c.sourceId && x.quote === c.quote) === i);
+  const selectedIndex = uniqueSiblings.findIndex((c) => c.sourceId === selection.sourceId && c.quote === selection.quote);
+  const isCode = CODE_TYPES.includes(src.type);
 
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
-        <Stack direction="row" gap={2} align="center" wrap>
-          <Badge tone="accent">{src.id}</Badge>
-          <Badge tone="neutral">{SOURCE_TYPE_LABEL[src.type]}</Badge>
-        </Stack>
-        <Heading level={2} size="sm" ref={headingRef} tabIndex={-1}>{src.title}</Heading>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge className="font-mono">{src.id}</Badge>
+          <Badge variant="outline">{SOURCE_TYPE_LABEL[src.type]}</Badge>
+        </div>
+        <h2 ref={headingRef} tabIndex={-1} className="text-base leading-snug font-semibold [overflow-wrap:anywhere]">
+          {src.title}
+        </h2>
         {src.url ? (
-          <Text size="sm"><ExternalLink href={src.url}>{strings.evidence.openOriginal}</ExternalLink></Text>
+          <a
+            href={src.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex w-fit items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            {strings.evidence.openOriginal}
+            <ArrowUpRightIcon className="size-3.5" aria-hidden />
+          </a>
         ) : (
-          <Text size="sm" tone="muted">{strings.evidence.sampleNoLink}</Text>
+          <p className="text-sm text-muted-foreground">{strings.evidence.sampleNoLink}</p>
         )}
-      </Stack>
-      <CodeExcerpt ref={markRef} text={src.excerpt} highlight={range} prose={!CODE_TYPES.includes(src.type)} />
-      {!range && <Text size="xs" tone="muted">{strings.evidence.quoteNotHighlighted}</Text>}
-      {src.truncated && <Text size="xs" tone="warning">{strings.evidence.truncated}</Text>}
-      {uniqueSiblings.length > 1 && (
-        <Stack gap={2}>
-          <Text variant="label" as="span">{strings.evidence.otherSources}</Text>
-          <Stack direction="row" gap={2} wrap>
-            {uniqueSiblings.map((c, i) => (
-              <Chip
-                key={`${c.sourceId}-${i}`}
-                selected={c.sourceId === selection.sourceId && c.quote === selection.quote}
-                onClick={() => switchTo(c)}
-                aria-label={`Show source ${c.sourceId}`}
-              >
-                {c.sourceId}
-              </Chip>
-            ))}
-          </Stack>
-        </Stack>
+      </div>
+      <Excerpt
+        title={src.path ?? strings.evidence.excerpt}
+        text={src.excerpt}
+        highlight={range}
+        diff={isCode}
+        markRef={markRef}
+      />
+      {(!range || src.truncated) && (
+        <div className="flex flex-col gap-1 text-xs">
+          {!range && <p className="text-muted-foreground">{strings.evidence.quoteNotHighlighted}</p>}
+          {src.truncated && <p className="text-warning">{strings.evidence.truncated}</p>}
+        </div>
       )}
-    </Stack>
-  );
-}
-
-export function EvidencePlaceholder() {
-  return (
-    <Stack gap={2}>
-      <Text variant="label" as="span">{strings.evidence.placeholderTitle}</Text>
-      <Text size="sm" tone="muted">{strings.evidence.placeholder}</Text>
-    </Stack>
+      {uniqueSiblings.length > 1 && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-muted-foreground">{strings.evidence.otherSources}</span>
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            className="flex-wrap"
+            value={[String(selectedIndex)]}
+            onValueChange={(v) => {
+              const c = uniqueSiblings[Number(v[0])];
+              if (v[0] !== undefined && c) switchTo(c);
+            }}
+          >
+            {uniqueSiblings.map((c, i) => (
+              <ToggleGroupItem key={`${c.sourceId}-${i}`} value={String(i)} aria-label={`Show source ${c.sourceId}`} className="font-mono">
+                {c.sourceId}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+      )}
+    </div>
   );
 }

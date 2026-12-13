@@ -2,7 +2,14 @@
 import { useCallback, useRef, useState } from "react";
 import { STAGES, type AppError, type BriefResult, type StageId, type StreamEvent } from "@/domain/types";
 import { getSampleBrief } from "@/domain/sample/civicPortal";
-import type { Step } from "@/ui";
+
+/** One stage of brief generation, as shown on the progress screen. */
+export interface Step {
+  id: string;
+  label: string;
+  status: "pending" | "active" | "done" | "partial";
+  detail?: string;
+}
 
 export type FlowState =
   | { status: "idle"; url: string }
