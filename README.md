@@ -4,25 +4,63 @@ Paste a public GitHub pull request, get a contributor brief: the change, what to
 
 Built for Rack It Up 2026 (Developer Tools & Infra) from the MVP PRD.
 
+## Who it's for
+
+- **New contributors** who want to understand a PR before touching code: what changed, what to read first, where to start.
+- **Reviewers and maintainers** onboarding someone onto a specific change, or working through a queue of them.
+- **Judges and skeptics** who want to check the claims: every statement in a brief carries a citation to an exact excerpt of the source it came from.
+
+It reads public GitHub repositories only, and it never posts, pushes or edits anything.
+
 ## Run it
+
+Verified on macOS with Node.js 22.16.0 and npm 10.9.2. No database, no other services.
 
 ```bash
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY for live briefs
-npm run dev                  # http://localhost:3000
+cp .env.example .env.local    # then put your own key in it; never commit this file
+npm run dev                   # http://localhost:3000
 ```
 
-- **Try an example** works with no keys and no network.
-- **Live briefs** need `GEMINI_API_KEY` (free key: https://aistudio.google.com/apikey). Model is set by `GEMINI_MODEL` (default `gemini-flash-lite-latest`).
-- No key handy? `LLM_PROVIDER=extractive` builds a cautious, quote-only draft without AI.
-- Optional `GITHUB_TOKEN` raises GitHub's limit from 60 to 5,000 requests/hour.
+Then paste a PR URL, or click **Try an example** — the example brief is built from fixed local data in `src/domain/sample/`, so it needs no keys and no network.
 
-```bash
-npm run check   # typecheck + token lint + tests
-npm run build && npm start
+### Environment variables
+
+`.env.example` lists every variable. Copy it to `.env.local` (git-ignored) and use your own values; no real keys belong in the repo.
+
+| Variable | Required? | What it does |
+|---|---|---|
+| `GEMINI_API_KEY` | **Required for live briefs** | Your own key from https://aistudio.google.com/apikey. Without it, live briefs return a `not_configured` error and only the example works. |
+| `GITHUB_TOKEN` | Optional (strongly recommended) | Raises GitHub's limit from 60 to 5,000 requests/hour. Fine-grained token, public repositories, no extra permissions. |
+| `LLM_PROVIDER` | Optional | `gemini` (default) or `extractive`. `extractive` builds a cautious, quote-only draft with no AI key and no AI calls. |
+| `GEMINI_MODEL` | Optional | Model id. Default `gemini-flash-lite-latest`. |
+| `GEMINI_FALLBACK_MODELS` | Optional | Comma-separated models tried if the main one is overloaded or out of quota. Default `gemini-flash-latest`. |
+| `AI_FALLBACK` | Optional | `extractive` (default) returns a quote-only draft when every model fails; `off` returns the error instead. |
+
+The test suite needs no keys and no network.
+
+### Try a real PR
+
+Public, merged, and with real discussion and review history:
+
+```
+https://github.com/expressjs/express/pull/5595
 ```
 
 Deploy: any Node host. On Vercel, import the repo and add the env vars; nothing else is needed (no database).
+
+## Tests
+
+Vitest (`vitest.config.mts`, tests in `tests/`). The suite swaps GitHub and the AI provider for fakes, so it makes no network calls.
+
+```bash
+npm test                                   # whole suite
+npx vitest run tests/markdown.test.ts      # one file
+npm run check                              # typecheck + token lint + tests
+npm run build && npm start                 # production build
+```
+
+`tests/markdown.test.ts` covers the Markdown export end to end: a fixed brief holding a GitHub evidence URL goes through the real exporter (`briefToMarkdown`), and the exported Markdown must still carry that URL as the clickable source link.
 
 ## Changing the look and feel
 
